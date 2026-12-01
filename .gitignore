@@ -1,0 +1,6 @@
+# Pliki tymczasowe Visual Paradigm
+*.vpp.bak_*
+.*.vpp.lck
+
+# Pliki tymczasowe Worda
+~$*
