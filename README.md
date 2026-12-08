@@ -8,9 +8,9 @@ Model opisuje drogę książki od wyszukania w katalogu, przez zamówienie (rewe
 
 ## Projekt w liczbach
 
-| Diagramy | Przypadki użycia | Aktorzy | Klasy | Interfejsy na diagramie klas |
-| :---: | :---: | :---: | :---: | :---: |
-| 14 | 18 | 5 | 15 | 3 |
+| Diagramy | Przypadki użycia | Aktorzy | Klasy | Interfejsy na diagramie klas | Enumeracje |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 16 | 18 | 5 | 15 | 3 | 2 |
 
 ## Co obejmuje system
 
@@ -36,7 +36,9 @@ Nazwa diagramu otwiera obraz, a link obok prowadzi do objaśnienia.
 | 01 | [Przypadki użycia](docs/diagramy/01-przypadki-uzycia.png) | [punkt 4.1](docs/opis.md#41-diagram-przypadków-użycia) |
 | 02 | [Klasy](docs/diagramy/02-klasy.png) | [punkt 6.1](docs/opis.md#61-diagram-klas) |
 | 03 | [Czynności: zamówienie i wydanie](docs/diagramy/03-czynnosci-zamowienie.png) | [punkt 6.2](docs/opis.md#62-czynności-zamówienie-i-wydanie) |
+| 03a | [Czynności: weryfikacja konta](docs/diagramy/03a-czynnosci-weryfikacja-konta.png) | [punkt 6.2](docs/opis.md#62-czynności-zamówienie-i-wydanie) |
 | 04 | [Czynności: zwrot książki](docs/diagramy/04-czynnosci-zwrot.png) | [punkt 6.3](docs/opis.md#63-czynności-zwrot-książki) |
+| 04a | [Czynności: stan egzemplarza](docs/diagramy/04a-czynnosci-stan-egzemplarza.png) | [punkt 6.3](docs/opis.md#63-czynności-zwrot-książki) |
 | 05 | [Stany: egzemplarz](docs/diagramy/05-stany-egzemplarz.png) | [punkt 6.4](docs/opis.md#64-stany-egzemplarza) |
 | 06 | [Stany: rewers](docs/diagramy/06-stany-rewers.png) | [punkt 6.5](docs/opis.md#65-stany-rewersu) |
 | 07 | [Stany: wypożyczenie](docs/diagramy/07-stany-wypozyczenie.png) | [punkt 6.6](docs/opis.md#66-stany-wypożyczenia) |
@@ -81,7 +83,7 @@ W [opisie projektu](docs/opis.md) są:
 └── docs/
     ├── opis.md                 opis do czytania na GitHubie
     ├── Opis_projektu.docx      opis w Wordzie
-    └── diagramy/               14 diagramów w PNG
+    └── diagramy/               16 diagramów w PNG
 ```
 
 ## Jak otworzyć projekt
