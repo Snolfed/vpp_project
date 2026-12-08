@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteka uczelniana</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <div class="marka">
+      <h1>Biblioteka uczelniana</h1>
+      <p>Implementacja modelu UML: FastAPI + TypeScript</p>
+    </div>
+    <label class="kto">Zalogowany jako
+      <select id="ja"></select>
+    </label>
+    <div class="zegar" role="group" aria-label="Symulowany czas">
+      <span>Dziś: <strong id="dzis">…</strong></span>
+      <button type="button" data-akcja="zegar" data-dni="1">+1 dzień</button>
+      <button type="button" data-akcja="zegar" data-dni="3">+3 dni</button>
+      <button type="button" data-akcja="zegar" data-dni="7">+7 dni</button>
+      <button type="button" class="drugorzedny" data-akcja="reset">Dane startowe</button>
+    </div>
+  </header>
+  <div id="komunikat" role="status" aria-live="polite"></div>
+  <main>
+    <div id="widok"></div>
+    <aside id="panel" aria-label="Panel prezentacji"></aside>
+  </main>
+</body>
+</html>

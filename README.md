@@ -2,7 +2,7 @@
 
 Model UML systemu dla biblioteki uczelnianej. Projekt zaliczeniowy z Inżynierii Oprogramowania (KUL), przygotowany w Visual Paradigm 18.0 Enterprise.
 
-Model opisuje drogę książki od wyszukania w katalogu, przez zamówienie (rewers) i wydanie, aż do zwrotu. To projekt systemu, a nie działający program, dlatego w repozytorium nie ma kodu.
+Model opisuje drogę książki od wyszukania w katalogu, przez zamówienie (rewers) i wydanie, aż do zwrotu. W folderze [`implementacja/`](implementacja) jest działająca aplikacja zbudowana według tego modelu (FastAPI + TypeScript).
 
 **[Pełny opis projektu](docs/opis.md)** · [Opis w Wordzie](docs/Opis_projektu.docx) · [Plik Visual Paradigm](Biblioteka_uczelniana.vpp)
 
@@ -75,15 +75,42 @@ W [opisie projektu](docs/opis.md) są:
 5. [rozwinięte scenariusze zamówienia i zwrotu](docs/opis.md#5-rozwinięte-scenariusze),
 6. [objaśnienia pozostałych diagramów](docs/opis.md#6-pozostałe-diagramy).
 
+## Implementacja
+
+Aplikacja realizuje wszystkie 18 przypadków użycia. Logika jest w Pythonie (FastAPI), a widok w czystym TypeScripcie bez frameworka.
+
+- Klasy, pola i operacje mają te same nazwy co na diagramie 02, a przejścia stanów sprawdzają maszyny z diagramów 05–07.
+- Pliki w `implementacja/app/` odpowiadają komponentom z diagramu 11: `wypozyczalnia.py` (Obsługa wypożyczeń), `katalog.py` (Katalog książek), `konta.py` (Konta użytkowników), `powiadomienia.py` (Powiadomienia), `dane.py` (Baza danych) i `main.py` (Aplikacja WWW).
+- Panel prezentacji po prawej pokazuje wywołane operacje z numerami jak na diagramach 08 i 09 oraz bieżące stany obiektów.
+- Dane są w pamięci i po restarcie serwera wracają do stanu startowego. E-maile trafiają do skrzynki w aplikacji, a czas przesuwa się przyciskiem.
+- Logowanie to wybór użytkownika z listy. Uprawnienia ról sprawdza serwer.
+
+Uruchomienie w PowerShellu (potrzebny Python 3.11 i [uv](https://docs.astral.sh/uv/)):
+
+```powershell
+cd implementacja
+uv venv .venv --python 3.11
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+.venv\Scripts\python.exe -m uvicorn app.main:app
+```
+
+Potem otwórz <http://localhost:8000>. Testy przypadków użycia: `.venv\Scripts\python.exe -m pytest`.
+
+Skompilowany frontend jest w repozytorium (`web/public/js`), więc do uruchomienia nie trzeba Node.js. Po zmianie `web/src/main.ts` skompiluj go ponownie: `cd web`, `npm install`, `npx tsc`.
+
 ## Pliki
 
 ```text
 ├── Biblioteka_uczelniana.vpp   projekt z wszystkimi diagramami
 ├── README.md
-└── docs/
-    ├── opis.md                 opis do czytania na GitHubie
-    ├── Opis_projektu.docx      opis w Wordzie
-    └── diagramy/               16 diagramów w PNG
+├── docs/
+│   ├── opis.md                 opis do czytania na GitHubie
+│   ├── Opis_projektu.docx      opis w Wordzie
+│   └── diagramy/               16 diagramów w PNG
+└── implementacja/
+    ├── app/                    logika w Pythonie (FastAPI)
+    ├── tests/                  testy przypadków użycia (pytest)
+    └── web/                    frontend: src/ (TypeScript), public/ (strona)
 ```
 
 ## Jak otworzyć projekt
@@ -91,7 +118,7 @@ W [opisie projektu](docs/opis.md) są:
 1. Pobierz repozytorium: **Code → Download ZIP**, a potem rozpakuj archiwum. Możesz też użyć `git clone`.
 2. Otwórz `Biblioteka_uczelniana.vpp` w Visual Paradigm 18.0 Enterprise (**Project → Open**).
 
-Do obejrzenia samych diagramów i opisu nie trzeba instalować Visual Paradigm.
+Do obejrzenia samych diagramów i opisu nie trzeba instalować Visual Paradigm. Jak uruchomić aplikację, opisuje punkt [Implementacja](#implementacja).
 
 ## Praca w zespole
 
