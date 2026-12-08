@@ -85,10 +85,10 @@ Te wymagania są założeniami zespołu. Podane wartości to cele dla przyszłeg
 - Złożony rewers może anulować bibliotekarz podczas przeglądania rewersów (UC-04). Nieodebrany rewers anuluje system po terminie odbioru.
 - Gdy nie uda się znaleźć egzemplarza, system anuluje rewers, a egzemplarz dostaje stan „Nieodnaleziony”. Nie można go wtedy zamówić. Jeśli się znajdzie, znów jest dostępny. Jeśli nie, bibliotekarz go wycofuje (UC-09).
 - Student może zamawiać, gdy konto jest aktywne i ważne, a limit książek nie jest osiągnięty. Do limitu liczą się rewersy ze stanem „Złożony” lub „Gotowy do odbioru” oraz wypożyczenia „Aktywne” i „Przetrzymane”. Model nie ustala wysokości limitu.
-- Opłatę nalicza się za zwrot po terminie. Model nie określa jej stawki ani długości wypożyczenia. Wpłatę potwierdza bibliotekarz. System nie obsługuje płatności internetowych.
+- Opłatę nalicza się za zwrot po terminie. Model nie określa jej stawki ani długości wypożyczenia. Wpłatę potwierdza bibliotekarz, od razu przy zwrocie albo później. System nie obsługuje płatności internetowych.
 - Przypadki użycia zakładają, że użytkownik jest zalogowany. Logowanie nie jest osobnym przypadkiem użycia.
 - Termin odbioru lub zwrotu można przedłużyć tylko przed jego upływem. Model nie określa, ile razy ani na jak długo.
-- Gdy egzemplarz wchodzi w stan „Dostępny”, system wysyła e-mail do wszystkich oczekujących na tę książkę i usuwa ich z listy. Dotyczy to zwrotu, naprawy, odnalezienia, anulowania rezerwacji i dodania egzemplarza. Wiadomość niczego nie rezerwuje. Naprawę i odnalezienie zaznacza bibliotekarz. Pokazuje je diagram 05, ale nie mają osobnych przypadków użycia.
+- Gdy egzemplarz wchodzi w stan „Dostępny”, system (klasa Wypozyczalnia) wysyła e-mail do wszystkich oczekujących na tę książkę i usuwa ich z listy. Dotyczy to zwrotu, naprawy, odnalezienia, anulowania rezerwacji i dodania egzemplarza. Wiadomość niczego nie rezerwuje. Naprawę i odnalezienie zaznacza bibliotekarz. Pokazuje je diagram 05, ale nie mają osobnych przypadków użycia.
 
 ## 3. Spis diagramów
 
@@ -119,16 +119,16 @@ W pliku VP model jest podzielony na pakiety: Przypadki użycia, Model dziedziny,
 
 ### 4.1. Diagram przypadków użycia
 
-Diagram 01 zawiera 5 aktorów i 18 przypadków użycia.
+Diagram 01 zawiera 5 aktorów i 18 przypadków użycia. Przy każdym przypadku widać jego numer. Warunki i przepływy z tabel w punkcie 4.2 są też w modelu VP, w specyfikacji każdego przypadku.
 
 [![Diagram 01: przypadki użycia](diagramy/01-przypadki-uzycia.png)](diagramy/01-przypadki-uzycia.png)
 
 *Diagram 01: przypadki użycia*
 
 - **Uogólnienie aktorów:** Student, Bibliotekarz i Administrator dziedziczą po Użytkowniku. Każdy z nich może więc przeglądać katalog.
-- **Include:** UC-02 zawsze korzysta z UC-14. Jeśli student ma uprawnienia, korzysta też z UC-13. Strzałki prowadzą do włączanych przypadków, bo bez nich nie da się poprawnie złożyć zamówienia.
+- **Include:** UC-02 zawsze korzysta z UC-14. Jeśli student ma uprawnienia, korzysta też z UC-13. Strzałki prowadzą do włączanych przypadków, bo bez nich nie da się poprawnie złożyć zamówienia. UC-17 też włącza UC-14, ale korzysta tylko z części o koncie: przed przedłużeniem terminu system sprawdza, czy konto jest aktywne i ważne.
 - **Extend:** UC-15 i UC-16 rozszerzają UC-07 tylko w określonych sytuacjach: przy zwrocie po terminie i przy uszkodzeniu. UC-17 rozszerza UC-03, gdy student chce zmienić termin, a UC-18 rozszerza UC-02, gdy brakuje egzemplarza. Strzałki prowadzą do przypadków bazowych.
-- **Uogólnienie przypadków:** UC-10 i UC-11 to odmiany UC-09. Przebieg jest podobny, ale inny jest powód wycofania.
+- **Uogólnienie przypadków:** UC-10 i UC-11 to odmiany UC-09. Różnią się warunkiem wstępnym i powodem wycofania. UC-10 dotyczy egzemplarza dostępnego, ale zużytego, a powód wpisuje bibliotekarz. UC-11 dotyczy egzemplarza uszkodzonego, którego nie da się naprawić, a jako powód system podaje opis uszkodzenia zapisany przy zwrocie (UC-16).
 - **System poczty** jest aktorem zewnętrznym. Przekazuje wiadomości z UC-05 oraz te, o które student poprosił w UC-18.
 
 ### 4.2. Dokumentacja przypadków użycia
@@ -184,7 +184,7 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Główny przepływ zdarzeń | 1. Student otwiera listę zamówień i wypożyczeń.<br>2. System odczytuje dane studenta.<br>3. System pokazuje stan rewersów oraz terminy odbioru i zwrotu. |
 | Alternatywne przepływy/wyjątki | 2a. Student nie ma zamówień ani wypożyczeń: system pokazuje pustą listę i informację.<br>3a. Student chce zmienić termin: UC-17. |
 | Specjalne wymagania | Student widzi tylko swoje dane. |
-| Notatki i kwestie | Założenie zespołu. |
+| Notatki i kwestie | Założenie zespołu. Operacje: pobierzRewersy i pobierzWypozyczenia. |
 
 #### UC-04 Przeglądaj rewersy
 
@@ -201,7 +201,7 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Główny przepływ zdarzeń | 1. Bibliotekarz otwiera listę rewersów.<br>2. System pokazuje rewersy i ich stan.<br>3. Bibliotekarz wybiera rewers.<br>4. System pokazuje studenta i egzemplarz. |
 | Alternatywne przepływy/wyjątki | 2a. Nie ma rewersów: system informuje o tym.<br>4a. Bibliotekarz anuluje złożony rewers: system anuluje też rezerwację egzemplarza i powiadamia oczekujących, jeśli ktoś czeka (UC-18). |
 | Specjalne wymagania | Dostęp ma tylko bibliotekarz. |
-| Notatki i kwestie | Możliwość anulowania rewersu to założenie zespołu. |
+| Notatki i kwestie | Możliwość anulowania rewersu to założenie zespołu. Operacje: przegladajRewersy i anulujRewers. |
 
 #### UC-05 Przygotuj książkę do odbioru
 
@@ -235,7 +235,7 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Główny przepływ zdarzeń | 1. Bibliotekarz wybiera w systemie wydanie książki.<br>2. Bibliotekarz odszukuje rewers studenta.<br>3. Bibliotekarz potwierdza wydanie w systemie.<br>4. System zapisuje wypożyczenie i termin zwrotu.<br>5. System zmienia stan rewersu i egzemplarza. |
 | Alternatywne przepływy/wyjątki | 2a. Termin odbioru minął: rewers jest anulowany i system nie pozwala wydać na niego książki. |
 | Specjalne wymagania | Wypożyczenie i zmiany stanu muszą zostać zapisane razem. |
-| Notatki i kwestie | Operacje: wydajKsiazke, zrealizuj i wydaj. Uprawnienia sprawdzono przy zamówieniu. |
+| Notatki i kwestie | Operacje: wydajKsiazke, zrealizuj i wydaj. Wypozyczalnia.wydajKsiazke wywołuje rewers.zrealizuj(), a rewers wywołuje egzemplarz.wydaj() przez asocjację „rezerwuje”. Uprawnienia sprawdzono przy zamówieniu. |
 
 #### UC-07 Przyjmij zwrot
 
@@ -250,9 +250,9 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Warunki wstępne | Bibliotekarz jest zalogowany. Wypożyczenie ma stan „Aktywne” albo „Przetrzymane”. |
 | Warunki końcowe | Data zwrotu jest zapisana. Egzemplarz ma stan „Dostępny” albo „Uszkodzony”. Wypożyczenie ma stan „Zakończone”, a w razie opłaty dopiero po jej rozliczeniu. |
 | Główny przepływ zdarzeń | 1. Bibliotekarz wybiera w systemie przyjęcie zwrotu.<br>2. Bibliotekarz odszukuje wypożyczenie.<br>3. Bibliotekarz wprowadza stan egzemplarza i potwierdza zwrot.<br>4. System zapisuje datę zwrotu i zmienia stan egzemplarza.<br>5. Jeśli egzemplarz jest dostępny, a ktoś czeka na tę książkę, system powiadamia oczekujących (UC-18).<br>6. System sprawdza termin.<br>7. Wypożyczenie zostaje zakończone. |
-| Alternatywne przepływy/wyjątki | 3a. Egzemplarz jest uszkodzony: UC-16.<br>6a. Termin minął: UC-15. Wypożyczenie kończy się po rozliczeniu opłaty. |
+| Alternatywne przepływy/wyjątki | 3a. Egzemplarz jest uszkodzony: UC-16.<br>6a. Termin minął: UC-15. Jeśli student płaci od razu, bibliotekarz potwierdza wpłatę i wypożyczenie się kończy.<br>6b. Student zapłaci później: wypożyczenie zostaje w stanie „Oczekuje na opłatę”, a bibliotekarz potwierdza wpłatę przy następnej wizycie studenta. |
 | Specjalne wymagania | Zwrot można przyjąć tylko raz. |
-| Notatki i kwestie | Rozwinięty scenariusz jest w punkcie 5.2. Diagramy: 04 i 09. |
+| Notatki i kwestie | Rozwinięty scenariusz jest w punkcie 5.2. Diagramy: 04 i 09. Operacje: przyjmijZwrot i potwierdzWplate. |
 
 #### UC-08 Dodaj książkę do katalogu
 
@@ -282,11 +282,11 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Aktorzy | Bibliotekarz |
 | Krótki opis | Bibliotekarz usuwa egzemplarz z magazynu i podaje powód. |
 | Warunki wstępne | Bibliotekarz jest zalogowany. Egzemplarz ma stan „Dostępny”, „Uszkodzony” albo „Nieodnaleziony”. |
-| Warunki końcowe | Egzemplarz ma stan „Wycofany” i nie można go zamówić. |
+| Warunki końcowe | Egzemplarz ma stan „Wycofany”, ma zapisany powód wycofania i nie można go zamówić. |
 | Główny przepływ zdarzeń | 1. Bibliotekarz odszukuje egzemplarz.<br>2. Bibliotekarz podaje powód.<br>3. Bibliotekarz potwierdza wycofanie.<br>4. System zmienia stan egzemplarza i usuwa go z magazynu. |
 | Alternatywne przepływy/wyjątki | 1a. Egzemplarz jest zarezerwowany albo wypożyczony: system nie pozwala go wycofać.<br>3a. Bibliotekarz rezygnuje: dane się nie zmieniają. |
 | Specjalne wymagania | Trzeba podać powód. |
-| Notatki i kwestie | Dotyczy też nieodnalezionego egzemplarza. Operacje: wycofaj i usunEgzemplarz. |
+| Notatki i kwestie | Dotyczy też nieodnalezionego egzemplarza. Operacje: wycofaj(powod) i usunEgzemplarz. Powód zapisuje się w atrybucie powodWycofania. |
 
 #### UC-10 Wycofaj zużyty egzemplarz
 
@@ -298,10 +298,10 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Typ przypadku użycia | Specjalizacja UC-09 |
 | Aktorzy | Bibliotekarz |
 | Krótki opis | Bibliotekarz wycofuje egzemplarz z powodu zużycia. |
-| Warunki wstępne | Takie jak w UC-09. Egzemplarz jest zużyty. |
+| Warunki wstępne | Bibliotekarz jest zalogowany. Egzemplarz ma stan „Dostępny”, ale jest zużyty. |
 | Warunki końcowe | Takie jak w UC-09. Powodem wycofania jest zużycie. |
-| Główny przepływ zdarzeń | 1. Bibliotekarz odszukuje egzemplarz.<br>2. Bibliotekarz wybiera powód „zużycie”.<br>3. Bibliotekarz potwierdza wycofanie.<br>4. System zmienia stan egzemplarza i usuwa go z magazynu. |
-| Alternatywne przepływy/wyjątki | Takie jak w UC-09. |
+| Główny przepływ zdarzeń | 1. Bibliotekarz odszukuje egzemplarz.<br>2. Bibliotekarz wpisuje powód: zużycie i jego opis.<br>3. Bibliotekarz potwierdza wycofanie.<br>4. System zmienia stan egzemplarza i usuwa go z magazynu. |
+| Alternatywne przepływy/wyjątki | 3a. Bibliotekarz rezygnuje: dane się nie zmieniają. |
 | Specjalne wymagania | Takie jak w UC-09. |
 | Notatki i kwestie | Ocena zużycia należy do bibliotekarza. |
 
@@ -315,10 +315,10 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Typ przypadku użycia | Specjalizacja UC-09 |
 | Aktorzy | Bibliotekarz |
 | Krótki opis | Bibliotekarz wycofuje egzemplarz z powodu zniszczenia. |
-| Warunki wstępne | Takie jak w UC-09. Egzemplarz jest zniszczony. |
+| Warunki wstępne | Bibliotekarz jest zalogowany. Egzemplarz ma stan „Uszkodzony” po zgłoszeniu uszkodzenia (UC-16) i nie da się go naprawić. |
 | Warunki końcowe | Takie jak w UC-09. Powodem wycofania jest zniszczenie. |
-| Główny przepływ zdarzeń | 1. Bibliotekarz odszukuje egzemplarz.<br>2. Bibliotekarz wybiera powód „zniszczenie”.<br>3. Bibliotekarz potwierdza wycofanie.<br>4. System zmienia stan egzemplarza i usuwa go z magazynu. |
-| Alternatywne przepływy/wyjątki | Takie jak w UC-09. |
+| Główny przepływ zdarzeń | 1. Bibliotekarz odszukuje egzemplarz.<br>2. System podaje jako powód opis uszkodzenia zapisany przy zwrocie.<br>3. Bibliotekarz potwierdza wycofanie.<br>4. System zmienia stan egzemplarza i usuwa go z magazynu. |
+| Alternatywne przepływy/wyjątki | 3a. Bibliotekarz rezygnuje: dane się nie zmieniają. |
 | Specjalne wymagania | Takie jak w UC-09. |
 | Notatki i kwestie | Uszkodzony egzemplarz można też naprawić. Wtedy znów jest dostępny. |
 
@@ -363,15 +363,15 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Nazwa i numer | Zweryfikuj uprawnienia czytelnika, UC-14 |
 | Twórca | Cały zespół |
 | Poziom ważności | Wysoki |
-| Typ przypadku użycia | Włączany do UC-02 (include) |
-| Aktorzy | Student (pośrednio, przez UC-02) |
+| Typ przypadku użycia | Włączany do UC-02 i UC-17 (include) |
+| Aktorzy | Student (pośrednio, przez UC-02 albo UC-17) |
 | Krótki opis | System sprawdza, czy konto jest aktywne i ważne oraz czy student nie osiągnął limitu książek. |
-| Warunki wstępne | Student złożył zamówienie. |
+| Warunki wstępne | Student złożył zamówienie albo prosi o przedłużenie terminu. |
 | Warunki końcowe | System wie, czy student ma uprawnienia. Dane się nie zmieniają. |
 | Główny przepływ zdarzeń | 1. System odczytuje konto studenta.<br>2. System sprawdza, czy konto jest aktywne i ważne.<br>3. System sprawdza limit książek.<br>4. System potwierdza uprawnienia. |
 | Alternatywne przepływy/wyjątki | 2a. Konto jest nieaktywne lub nieważne: system informuje o braku uprawnień.<br>3a. Limit książek jest osiągnięty: system informuje o tym studenta. |
 | Specjalne wymagania | Trzeba to sprawdzić przed rezerwacją egzemplarza. |
-| Notatki i kwestie | Założenie zespołu. Operacje: czyMozeWypozyczac, czyKontoWazne i czyOsiagnietoLimit. Model nie ustala wysokości limitu. Weryfikację konta pokazuje diagram 03a. |
+| Notatki i kwestie | Założenie zespołu. Operacje: czyMozeWypozyczac, czyKontoWazne i czyOsiagnietoLimit. Model nie ustala wysokości limitu. Weryfikację konta pokazuje diagram 03a. UC-17 korzysta tylko z części o koncie (kroki 1–2), bez limitu książek. Student nadpisuje czyKontoWazne(): sprawdza aktywność konta i datę ważności. |
 
 #### UC-15 Nalicz opłatę za przetrzymanie
 
@@ -386,9 +386,9 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Warunki wstępne | Bibliotekarz potwierdził zwrot, a termin minął. |
 | Warunki końcowe | Opłata jest zapisana, a wypożyczenie ma stan „Oczekuje na opłatę”. |
 | Główny przepływ zdarzeń | 1. System oblicza opłatę.<br>2. System tworzy ją i przypisuje do wypożyczenia.<br>3. System pokazuje kwotę. |
-| Alternatywne przepływy/wyjątki | Brak. Gdy zwrot jest w terminie, ten przypadek nie występuje. |
+| Alternatywne przepływy/wyjątki | 3a. Student płaci od razu: bibliotekarz potwierdza wpłatę, a wypożyczenie ma stan „Zakończone”.<br>3b. Student zapłaci później: wypożyczenie zostaje w stanie „Oczekuje na opłatę”. |
 | Specjalne wymagania | Wypożyczenie może mieć najwyżej jedną taką opłatę. |
-| Notatki i kwestie | Założenie zespołu. Punkt rozszerzenia: „zwrot po terminie”. Stawka nie jest ustalona. Wpłatę bibliotekarz potwierdza później, w UC-07. |
+| Notatki i kwestie | Założenie zespołu. Punkt rozszerzenia: „zwrot po terminie”. Stawka nie jest ustalona. Operacje: naliczOplate, potwierdzWplate, rozlicz i oplac. |
 
 #### UC-16 Zgłoś uszkodzenie egzemplarza
 
@@ -414,13 +414,13 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Nazwa i numer | Przedłuż termin, UC-17 |
 | Twórca | Cały zespół |
 | Poziom ważności | Średni |
-| Typ przypadku użycia | Rozszerza UC-03 (extend) |
+| Typ przypadku użycia | Rozszerza UC-03 (extend), zawiera UC-14 |
 | Aktorzy | Student (pośrednio, przez UC-03) |
 | Krótki opis | Student przedłuża termin odbioru książki albo termin zwrotu wypożyczenia. |
 | Warunki wstępne | Student wybrał rewers ze stanem „Gotowy do odbioru” albo wypożyczenie ze stanem „Aktywne”. |
 | Warunki końcowe | System zapisał nowy termin. Jeśli odmówił, termin się nie zmienia. |
-| Główny przepływ zdarzeń | 1. Student prosi o przedłużenie terminu.<br>2. System sprawdza, czy termin nie minął.<br>3. System zapisuje nowy termin.<br>4. System pokazuje nowy termin. |
-| Alternatywne przepływy/wyjątki | 2a. Termin minął: system odmawia przedłużenia. |
+| Główny przepływ zdarzeń | 1. Student prosi o przedłużenie terminu.<br>2. System sprawdza konto studenta (UC-14, tylko aktywność i ważność konta).<br>3. System sprawdza, czy termin nie minął.<br>4. System zapisuje nowy termin.<br>5. System pokazuje nowy termin. |
+| Alternatywne przepływy/wyjątki | 2a. Konto jest nieaktywne lub nieważne: system odmawia przedłużenia.<br>3a. Termin minął: system odmawia przedłużenia. |
 | Specjalne wymagania | Student może przedłużyć tylko własny termin. |
 | Notatki i kwestie | Założenie zespołu. Punkt rozszerzenia: „zmiana terminu”. Operacje: przedluzTermin i przedluz. Model nie określa, ile razy ani na jak długo można przedłużyć termin. |
 
@@ -435,11 +435,11 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 | Aktorzy | Student (pośrednio, przez UC-02), System poczty |
 | Krótki opis | Student prosi o e-mail, gdy książka znów będzie dostępna. |
 | Warunki wstępne | Student ma uprawnienia, ale żaden egzemplarz książki nie jest dostępny. |
-| Warunki końcowe | Student jest na liście oczekujących na książkę. Po wysłaniu wiadomości system usuwa go z listy. |
-| Główny przepływ zdarzeń | 1. Student prosi o powiadomienie.<br>2. System zapisuje go na liście oczekujących.<br>3. System potwierdza zapis.<br>4. Gdy egzemplarz staje się dostępny, np. po zwrocie (UC-07), system przekazuje wiadomość do Systemu poczty.<br>5. System usuwa studenta z listy. |
+| Warunki końcowe | Student jest na liście oczekujących na książkę. |
+| Główny przepływ zdarzeń | 1. Student prosi o powiadomienie.<br>2. System zapisuje go na liście oczekujących.<br>3. System potwierdza zapis. |
 | Alternatywne przepływy/wyjątki | 1a. Student nie chce powiadomienia: system nie zapisuje go na liście.<br>2a. Student jest już na liście: system nie zapisuje go drugi raz. |
 | Specjalne wymagania | Wiadomość nie rezerwuje egzemplarza. Student musi złożyć nowe zamówienie. |
-| Notatki i kwestie | Założenie zespołu. Punkt rozszerzenia: „brak egzemplarza”. Operacje: zapiszOczekujacego, dodajOczekujacego, pobierzOczekujacych, wyslij i usunOczekujacych. |
+| Notatki i kwestie | Założenie zespołu. Punkt rozszerzenia: „brak egzemplarza”. Wiadomość wysyła się później, gdy egzemplarz staje się dostępny: po anulowaniu rewersu (UC-04), zwrocie (UC-07) albo dodaniu egzemplarzy (UC-08). Wtedy system przekazuje ją do Systemu poczty i usuwa studenta z listy. Operacje: zapiszOczekujacego, dodajOczekujacego, pobierzOczekujacych, wyslij i usunOczekujacych. |
 
 ## 5. Rozwinięte scenariusze
 
@@ -481,7 +481,7 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 **Scenariusze alternatywne**
 
 - **3a. Egzemplarz jest uszkodzony (UC-16).** Bibliotekarz zaznacza uszkodzenie, a parametr `uszkodzony` ma wartość `true`. W kroku 7 egzemplarz dostaje stan „Uszkodzony”, a krok 8 jest pomijany.
-- **6a. Zwrot jest po terminie (UC-15).** Przed zwrotem wypożyczenie ma stan „Przetrzymane”, a nie „Aktywne”. Wypozyczenie wywołuje `naliczOplate(data)`, tworzy opłatę i ma stan „Oczekuje na opłatę”. Kolejne kroki odbywają się normalnie. Gdy student zapłaci, bibliotekarz potwierdza wpłatę. Opłata zostaje oznaczona jako opłacona przez `oplac()`, a `rozlicz()` zmienia stan wypożyczenia na „Zakończone”.
+- **6a. Zwrot jest po terminie (UC-15).** Przed zwrotem wypożyczenie ma stan „Przetrzymane”, a nie „Aktywne”. Wypozyczenie wywołuje `naliczOplate(data)`, tworzy opłatę i ma stan „Oczekuje na opłatę”. Kolejne kroki odbywają się normalnie. Gdy student zapłaci, od razu albo później, bibliotekarz potwierdza wpłatę przez `potwierdzWplate(wypozyczenie)`. Opłata zostaje oznaczona jako opłacona przez `oplac()`, a `rozlicz()` zmienia stan wypożyczenia na „Zakończone”.
 - **3a i 6a mogą wystąpić razem.** System zapisuje wtedy uszkodzenie i nalicza opłatę za przetrzymanie. Model nie przewiduje opłaty za samo uszkodzenie.
 - **8a. Ktoś czeka na książkę.** System wysyła e-mail do każdej oczekującej osoby przez `wyslij(adres, tresc)`. Potem czyści listę przez `usunOczekujacych()`.
 
@@ -493,7 +493,7 @@ Poziomy ważności zaproponowano na podstawie tematu i założeń.
 
 ### 6.1. Diagram klas
 
-Diagram 02 zawiera 15 klas, 3 interfejsy i 2 enumeracje. Znak `-` oznacza element prywatny, a `+` publiczny. Grot na końcu asocjacji pokazuje kierunek nawigacji: obiekt z drugiego końca zna obiekty, na które wskazuje grot, ale one jego nie. Na przykład Katalog zna swoje książki, a Ksiazka nie ma odwołania do katalogu. Asocjacja bez grotów jest dwukierunkowa. Przy końcach asocjacji są role i liczebności.
+Diagram 02 zawiera 15 klas, 3 interfejsy i 2 enumeracje. Znak `-` oznacza element prywatny, a `+` publiczny. Grot na końcu asocjacji pokazuje kierunek nawigacji: obiekt z drugiego końca zna obiekty, na które wskazuje grot, ale one jego nie. Na przykład Katalog zna swoje książki, a Ksiazka nie ma odwołania do katalogu. Krzyżyk na końcu asocjacji oznacza, że ten koniec nie jest nawigowalny. Asocjacja bez grotów jest dwukierunkowa. Przy końcach asocjacji są role i liczebności.
 
 [![Diagram 02: klasy](diagramy/02-klasy.png)](diagramy/02-klasy.png)
 
@@ -502,12 +502,14 @@ Diagram 02 zawiera 15 klas, 3 interfejsy i 2 enumeracje. Znak `-` oznacza elemen
 | Relacja | Przykłady | Uzasadnienie |
 | --- | --- | --- |
 | Uogólnienie | Student, Bibliotekarz i Administrator dziedziczą po Uzytkownik | Mają wspólne dane. Klasa Uzytkownik jest abstrakcyjna. |
-| Kompozycja | Biblioteka–Katalog, Biblioteka–Magazyn, Wypozyczenie–Oplata | Części w tym modelu nie istnieją bez całości. |
-| Agregacja | Katalog–Ksiazka, Magazyn–Egzemplarz | Części mogą istnieć także poza daną całością. |
+| Kompozycja | Biblioteka–Katalog, Biblioteka–Magazyn, Biblioteka–Wypozyczalnia, Wypozyczenie–Oplata | Części w tym modelu nie istnieją bez całości. |
+| Agregacja | Katalog–Ksiazka, Magazyn–Egzemplarz | Części mogą istnieć także poza daną całością, dlatego krotność całości to 0..1. Na przykład egzemplarz wycofany z magazynu nadal istnieje w ewidencji z zapisanym powodem, ale nie należy do żadnego magazynu. |
 | Realizacja | Wypozyczalnia realizuje IObslugaWypozyczen, PowiadomieniaEmail realizuje IPowiadomienia, a Rewers i Wypozyczenie realizują IPrzedluzanie | Klasa udostępnia operacje z interfejsu. Dzięki IPrzedluzanie jedna operacja usługi przedłuża termin odbioru i termin zwrotu. |
 | Zależność | Wypozyczalnia zależy od IPowiadomienia | Używa interfejsu do wysyłania wiadomości, ale nie przechowuje go jako pola. |
 
 Ksiazka opisuje wydanie, a Egzemplarz konkretną sztukę. Dzięki temu jedna książka może mieć wiele egzemplarzy o różnych stanach. Stany rewersu i egzemplarza są w polach `status` i `stan`. Typy tych pól to enumeracje StatusRewersu i StanEgzemplarza. Ich wartości odpowiadają stanom z diagramów 05 i 06. Stan wypożyczenia, także „Przetrzymane”, wynika z terminu i daty zwrotu oraz rozliczenia opłaty, więc nie ma osobnego pola. Klasa Oczekiwanie to zapis jednego studenta na listę oczekujących na jedną książkę. Student może czekać na wiele książek, a na jedną książkę może czekać wielu studentów. Każdy taki zapis jest osobnym obiektem z datą zapisu, więc na diagramie nie ma asocjacji wiele-do-wielu. Wypozyczalnia to dział biblioteki, który przyjmuje rewersy i rejestruje wypożyczenia. Pola `dniNaPrzygotowanie` i `dniNaOdbior` przechowują terminy z założeń: 1 dzień na przygotowanie i 3 dni na odbiór. Wypozyczalnia ma te same operacje co interfejs IObslugaWypozyczen, bo go realizuje.
+
+Student nadpisuje operację `czyKontoWazne()` z klasy Uzytkownik: oprócz daty ważności sprawdza, czy konto jest aktywne. Pole `powodWycofania` w klasie Egzemplarz przechowuje powód podany w UC-09. Wypozyczalnia jest częścią biblioteki, więc łączy je kompozycja 1–1. Operacje `anulujRewers`, `potwierdzWplate`, `przegladajRewersy`, `pobierzRewersy` i `pobierzWypozyczenia` obsługują UC-04, UC-07, UC-15 i UC-03. Przeglądanie rewersów jest operacją Wypozyczalni, a nie klasy Bibliotekarz, bo klasy aktorów przechowują tylko ich dane. Interfejs IObslugaWypozyczen obejmuje tylko rewersy, wypożyczenia i oczekujących. Wyszukiwanie w katalogu i konta użytkowników mają osobne interfejsy (punkt 6.10).
 
 ### 6.2. Czynności: zamówienie i wydanie
 
@@ -520,7 +522,7 @@ Diagram 03 ma tory Studenta, Systemu i Bibliotekarza. Pokazuje UC-02, UC-05 i UC
 - „Zweryfikuj konto czytelnika” to czynność rozwinięta na diagramie 03a. Konto jest tu ważne, gdy jest aktywne i nie minęła data jego ważności. UC-14 obejmuje tę weryfikację i sprawdzenie limitu. Diagram 08 łączy oba wyniki odmowne w „brak uprawnień”.
 - Decyzje dotyczą kolejno konta, limitu, dostępności egzemplarza i prośby o powiadomienie. Ścieżki bez zamówienia łączą się przed końcem.
 - Rozwidlenie i scalenie oznaczają, że zapis rewersu i rezerwacja nie zależą od siebie i muszą się zakończyć przed wysłaniem sygnału. Diagram 08 pokazuje jedną z możliwych kolejności.
-- Sygnał „Nowy rewers” wysyła System, a odbiera Bibliotekarz. Akcja odbiorcza „Powiadomienie o odbiorze” w torze Studenta oznacza, że student dostaje wiadomość, gdy rewers jest gotowy. Potem bibliotekarz wyszukuje jego rewers i rejestruje wydanie.
+- Sygnał „Nowy rewers” wysyła System, a odbiera Bibliotekarz. Gdy rewers jest gotowy, System wysyła sygnał „Powiadomienie o odbiorze”, a akcja odbiorcza w torze Studenta oznacza, że student dostaje wiadomość. Potem bibliotekarz wyszukuje jego rewers i rejestruje wydanie. Oba sygnały są w modelu elementami Signal, a akcja wysłania i akcja odbioru wskazują ten sam sygnał. Przepływ między nimi zostaje, bo pokazuje kolejność kroków.
 
 Diagram 03a rozwija czynność „Zweryfikuj konto czytelnika”. System odczytuje konto i sprawdza, czy nie jest zablokowane i czy nie minęła data jego ważności. Wynik, konto ważne albo nieważne, trafia do pierwszej decyzji na diagramie 03.
 
@@ -537,10 +539,10 @@ Diagram 04 pokazuje UC-07 razem z UC-15 i UC-16 oraz powiadomienie oczekujących
 *Diagram 04: czynności, zwrot książki*
 
 - „Wprowadź stan egzemplarza” to czynność rozwinięta na diagramie 04a. Decyzja po niej uruchamia zapis uszkodzenia tylko wtedy, gdy jest potrzebny.
-- Sygnał „Zwrot przyjęty” wysyła Bibliotekarz, a odbiera System.
+- Sygnał „Zwrot przyjęty” wysyła Bibliotekarz, a odbiera System. Obie akcje wskazują ten sam element Signal.
 - Data zwrotu i stan egzemplarza mogą być zapisane równolegle. Potem system powiadamia oczekujących, jeśli egzemplarz jest dostępny i ktoś czeka. Na końcu sprawdza termin. Diagram 04 pokazuje kroki procesu, a 09 wywołania operacji. Na diagramie 09 `zakoncz(data)` od razu sprawdza termin. Sprawdzenie terminu i powiadomienie nie zależą od siebie, więc wynik jest taki sam.
-- Przy zwrocie po terminie system nalicza opłatę, a bibliotekarz potwierdza w systemie wpłatę.
-- Akcja „Zakończ wypożyczenie” oznacza przejście do stanu „Zakończone”. Operacja `zakoncz(data)` działa wcześniej i rejestruje zwrot.
+- Przy zwrocie po terminie system nalicza opłatę. Jeśli student płaci od razu, bibliotekarz potwierdza wpłatę i system kończy wypożyczenie. Jeśli zapłaci później, przepływ kończy się węzłem końca przepływu, a wypożyczenie zostaje w stanie „Oczekuje na opłatę” (UC-07, przepływ 6b).
+- Akcja „Zakończ wypożyczenie” jest w torze Systemu i oznacza wejście w stan „Zakończone” z diagramu 07: przy zwrocie w terminie przez `zakoncz`, a po terminie przez `rozlicz`. Operacja `zakoncz(data)` działa wcześniej i rejestruje zwrot.
 
 Diagram 04a rozwija czynność „Wprowadź stan egzemplarza”. Bibliotekarz otwiera kartę oddanego egzemplarza i zaznacza jego stan. Jeśli egzemplarz jest uszkodzony, opisuje uszkodzenie. Na końcu zatwierdza stan, a wynik trafia do decyzji na diagramie 04. Decyzja o uszkodzeniu jest więc na obu diagramach: na 04a bibliotekarz opisuje uszkodzenie, a na 04 system je zapisuje.
 
@@ -550,7 +552,7 @@ Diagram 04a rozwija czynność „Wprowadź stan egzemplarza”. Bibliotekarz ot
 
 ### 6.4. Stany egzemplarza
 
-Diagram 05 pokazuje stany egzemplarza od dodania do wycofania. Po każdym wejściu w stan „Dostępny” system powiadamia oczekujących, jeśli ktoś czeka na tę książkę. Robi to tak jak w komunikatach 1.3–1.5 na diagramie 09. Egzemplarza w stanie „Nieodnaleziony” nie można zamówić.
+Diagram 05 pokazuje stany egzemplarza od dodania do wycofania. Gdy egzemplarz wraca do stanu „Dostępny”, oczekujących powiadamia Wypozyczalnia, a nie sam egzemplarz. Robi to po operacji, która zmieniła stan, tak jak w komunikatach 1.3–1.5 na diagramie 09. Dlatego stan „Dostępny” nie ma akcji wejścia. Egzemplarza w stanie „Nieodnaleziony” nie można zamówić.
 
 [![Diagram 05: stany egzemplarza](diagramy/05-stany-egzemplarz.png)](diagramy/05-stany-egzemplarz.png)
 
@@ -558,7 +560,7 @@ Diagram 05 pokazuje stany egzemplarza od dodania do wycofania. Po każdym wejśc
 
 | Z | Do | Przejście | Opis |
 | --- | --- | --- | --- |
-| początek | Dostępny | dodajEgzemplarz | Egzemplarz trafia do magazynu. |
+| początek | Dostępny | bez nazwy | Obiekt powstaje w UC-08, a dodajEgzemplarz w klasie Magazyn dodaje go do magazynu. |
 | Dostępny | Zarezerwowany | zarezerwuj | Student złożył rewers. |
 | Zarezerwowany | Dostępny | anulujRezerwacje | Rewers został anulowany. |
 | Zarezerwowany | Nieodnaleziony | oznaczNieodnaleziony | Bibliotekarz nie znalazł egzemplarza. |
@@ -568,7 +570,7 @@ Diagram 05 pokazuje stany egzemplarza od dodania do wycofania. Po każdym wejśc
 | decyzja | Dostępny | [nieuszkodzony] | Egzemplarz można znów zamówić. |
 | decyzja | Uszkodzony | [uszkodzony] | Egzemplarza nie można zamówić. |
 | Uszkodzony | Dostępny | napraw | Egzemplarz został naprawiony. |
-| Dostępny, Uszkodzony lub Nieodnaleziony | Wycofany | wycofaj | Bibliotekarz wycofał egzemplarz. |
+| Dostępny, Uszkodzony lub Nieodnaleziony | Wycofany | wycofaj | Bibliotekarz wycofał egzemplarz i podał powód (pole powodWycofania). |
 | Wycofany | koniec | bez nazwy | Egzemplarza nie ma już w magazynie. |
 
 ### 6.5. Stany rewersu
@@ -581,21 +583,21 @@ Diagram 06 pokazuje, jak rewers zostaje zrealizowany lub anulowany.
 
 | Z | Do | Przejście | Opis |
 | --- | --- | --- | --- |
-| początek | Złożony | zamowKsiazke | System zapisuje rewers i nadaje mu numer. |
-| Złożony | decyzja | przygotuj | Bibliotekarz podaje wynik szukania. |
+| początek | Złożony | bez nazwy | Obiekt tworzy zamowKsiazke (komunikat 1.4 «create» na diagramie 08). Przy wejściu system nadaje numer. |
+| Złożony | decyzja | przygotuj / zapisz wynik szukania | Bibliotekarz podaje wynik szukania, a system go zapisuje. Przy wyjściu ze stanu rewers znika z listy do przygotowania. |
 | decyzja | Gotowy do odbioru | [odnaleziony] / wyslij | System ustala termin i wysyła wiadomość. |
 | decyzja | Anulowany | [nieodnaleziony] / oznaczNieodnaleziony, wyslij | System oznacza egzemplarz jako nieodnaleziony i wysyła wiadomość. |
 | Złożony | Anulowany | anuluj / anulujRezerwacje | Bibliotekarz anuluje rewers w UC-04. |
-| Gotowy do odbioru | Anulowany | anuluj [po terminie odbioru] / anulujRezerwacje | Student nie odebrał książki na czas. |
-| Gotowy do odbioru | Gotowy do odbioru | przedluz | System ustala nowy termin odbioru. |
+| Gotowy do odbioru | Anulowany | at(terminOdbioru) / anulujRezerwacje | Minął termin odbioru, a student nie odebrał książki. |
+| Gotowy do odbioru | Gotowy do odbioru | przedluz [przed terminem odbioru] | System ustala nowy termin odbioru. |
 | Gotowy do odbioru | Zrealizowany | zrealizuj | Książka została wydana. |
 | Zrealizowany lub Anulowany | koniec | bez nazwy | Obsługa rewersu jest zakończona. |
 
-Przy przejściach `anuluj` system wykonuje `anulujRezerwacje`, więc egzemplarz znów jest dostępny. Jeśli egzemplarza nie znaleziono, system wykonuje `oznaczNieodnaleziony`, więc nie można go zamówić. Przejście `przedluz` prowadzi do tego samego stanu, więc system ponownie wykonuje „ustal termin odbioru”. Operacja jest dozwolona tylko przed upływem terminu. Tekst po znaku `/` to akcja wykonywana podczas przejścia. Tekst w nawiasach kwadratowych to dozór, czyli warunek przejścia. W modelu jest zapisany jako ograniczenie przejścia, a nie jako część jego nazwy.
+Przy przejściu `anuluj` i po upływie terminu odbioru system wykonuje `anulujRezerwacje`, więc egzemplarz znów jest dostępny. Jeśli egzemplarza nie znaleziono, system wykonuje `oznaczNieodnaleziony`, więc nie można go zamówić. Przejście `przedluz` prowadzi do tego samego stanu, więc system ponownie wykonuje „ustal termin odbioru”. Dozór [przed terminem odbioru] dopuszcza je tylko przed upływem terminu. Zapis `at(terminOdbioru)` to zdarzenie czasowe: zachodzi w chwili, gdy mija termin odbioru. Tekst po znaku `/` to akcja wykonywana podczas przejścia. Tekst w nawiasach kwadratowych to dozór, czyli warunek przejścia. W modelu jest zapisany jako ograniczenie przejścia, a nie jako część jego nazwy.
 
 ### 6.6. Stany wypożyczenia
 
-Diagram 07 uwzględnia przedłużenie oraz zwrot w terminie i po terminie. Termin można przedłużyć tylko w stanie „Aktywne”. Stan wynika z dat i rozliczenia opłaty, więc nie jest zapisywany w osobnym polu.
+Diagram 07 uwzględnia przedłużenie oraz zwrot w terminie i po terminie. Termin można przedłużyć tylko w stanie „Aktywne”. Stan wynika z dat i rozliczenia opłaty, więc nie jest zapisywany w osobnym polu. Po `zakoncz` nie ma decyzji, bo stan przed zwrotem już pokazuje, czy termin minął. Zapis `at(terminZwrotu)` to zdarzenie czasowe.
 
 [![Diagram 07: stany wypożyczenia](diagramy/07-stany-wypozyczenie.png)](diagramy/07-stany-wypozyczenie.png)
 
@@ -603,14 +605,13 @@ Diagram 07 uwzględnia przedłużenie oraz zwrot w terminie i po terminie. Termi
 
 | Z | Do | Przejście | Opis |
 | --- | --- | --- | --- |
-| początek | Aktywne | wydajKsiazke | System zapisuje wypożyczenie i termin zwrotu. |
+| początek | Aktywne | bez nazwy | Obiekt tworzy wydajKsiazke. Przy wejściu system ustala termin zwrotu. |
 | Aktywne | Aktywne | przedluz | System ustala nowy termin zwrotu. |
-| Aktywne | Przetrzymane | when (data \> terminZwrotu) | Termin minął, a student nie oddał książki. |
-| Aktywne lub Przetrzymane | decyzja | zakoncz | System zapisuje datę zwrotu i sprawdza termin. |
-| decyzja | Zakończone | [w terminie] | Nie ma opłaty. |
-| decyzja | Oczekuje na opłatę | [po terminie] / naliczOplate | System nalicza opłatę. |
-| Oczekuje na opłatę | Zakończone | rozlicz | Bibliotekarz potwierdza wpłatę. |
-| Zakończone | koniec | bez nazwy | Wypożyczenie jest rozliczone. |
+| Aktywne | Przetrzymane | at(terminZwrotu) | Termin minął, a student nie oddał książki. |
+| Aktywne | Zakończone | zakoncz | Zwrot w terminie, bez opłaty. |
+| Przetrzymane | Oczekuje na opłatę | zakoncz / naliczOplate | Zwrot po terminie: system nalicza opłatę. |
+| Oczekuje na opłatę | Zakończone | rozlicz / oplac | Bibliotekarz potwierdza wpłatę, a opłata zostaje oznaczona jako opłacona. |
+| Zakończone | koniec | bez nazwy | Przy wejściu system zamyka wypożyczenie. Wypożyczenie jest rozliczone. |
 
 ### 6.7. Sekwencja: zamówienie książki
 
@@ -622,33 +623,45 @@ Diagram 08 pokazuje UC-02. Oprócz aktora ma 5 klasyfikatorów: Wypozyczalnia, S
 
 | Komunikaty | Rodzaj |
 | --- | --- |
-| 1, 1.1, 1.1.1, 1.1.2, 1.3, 1.3.1, 1.5 | synchroniczne, każdy jest powiązany z operacją z diagramu klas, więc pokazuje jej sygnaturę |
-| 1.2, 1.3.2, 1.4, 1.7, 1.8, 1.9 | zwrotne |
-| 1.6 «create» | tworzący: linia przerywana z grotem do nagłówka obiektu Rewers, którego linia życia zaczyna się dopiero tutaj |
+| 1, 1.1, 1.1.1, 1.1.2, 1.2, 1.2.1, 1.3 | synchroniczne, każdy jest powiązany z operacją z diagramu klas, więc pokazuje jej sygnaturę |
+| uprawniony, dostępny, egzemplarz, rewers, brak egzemplarza, brak uprawnień | zwrotne, bez numeru: numerowane są tylko wywołania, a odpowiedź należy do wywołania, na które odpowiada |
+| 1.4 «create» | tworzący: linia przerywana z grotem do nagłówka obiektu Rewers, którego linia życia zaczyna się dopiero tutaj |
 
-Komunikaty 1.1.1 i 1.1.2 to wywołania własne obiektu Student. Sprawdzają ważność konta i limit książek. Zewnętrzny operator `alt` wybiera wariant zależnie od uprawnień, a wewnętrzny od dostępności egzemplarza. Operator `loop` działa, dopóki nie znaleziono dostępnego egzemplarza i są kolejne do sprawdzenia. Paski na liniach życia to ośrodki sterowania. Numery pokazują kolejność i zagnieżdżenie komunikatów. Komunikaty 1.7, 1.8 i 1.9 należą do różnych wariantów, więc w jednym przebiegu pojawia się tylko jeden z nich. Zapis na listę oczekujących (UC-18) pokazuje diagram 03.
+Komunikaty 1.1.1 i 1.1.2 to wywołania własne obiektu Student. Sprawdzają ważność konta i limit książek. Komunikat 1.1.1 wywołuje wersję `czyKontoWazne()` z klasy Student. Zewnętrzny operator `alt` wybiera wariant zależnie od uprawnień, a wewnętrzny od dostępności egzemplarza. Operator `loop` działa, dopóki nie znaleziono dostępnego egzemplarza i są kolejne do sprawdzenia. Paski na liniach życia to ośrodki sterowania. Wywołania własne mają własne, zagnieżdżone paski. Cała interakcja jest w ramce `sd` z nazwą diagramu. Numery pokazują kolejność i zagnieżdżenie komunikatów. Odpowiedzi „rewers”, „brak egzemplarza” i „brak uprawnień” należą do różnych wariantów, więc w jednym przebiegu pojawia się tylko jedna z nich. Zapis na listę oczekujących (UC-18) pokazuje diagram 03.
+
+Nadawca może wysłać komunikat tylko do obiektu, który zna. Tabela podaje, skąd zna każdego odbiorcę.
+
+| Komunikaty | Odbiorca | Skąd zna go nadawca |
+| --- | --- | --- |
+| 1 | wypozyczalnia : Wypozyczalnia | aplikacja wywołuje operację usługi przez interfejs IObslugaWypozyczen |
+| 1.1 | student : Student | parametr student operacji zamowKsiazke |
+| 1.1.1, 1.1.2 | student : Student | wywołania własne tego samego obiektu |
+| 1.2 | ksiazka : Ksiazka | parametr ksiazka operacji zamowKsiazke |
+| 1.2.1 | egzemplarz : Egzemplarz | asocjacja „ma” między Ksiazka i Egzemplarz (rola egzemplarze) |
+| 1.3 | egzemplarz : Egzemplarz | wartość zwrócona przez 1.2 znajdzDostepnyEgzemplarz() |
+| 1.4 | rewers : Rewers | obiekt powstaje w tym komunikacie, potem łączy go asocjacja „przyjmuje” |
 
 ### 6.8. Komunikacja: zwrot książki
 
-Diagram 09 pokazuje współpracę 7 klasyfikatorów w UC-07. Komunikat 1.1.3 tworzy obiekt Oplata, a pozostałe są synchroniczne. Każdy z nich jest powiązany z operacją z diagramu klas, więc na diagramie widać pełną sygnaturę, np. 1.1: zakoncz(data : Date) : void. Tabela podaje komunikaty krócej, z argumentami wywołania.
+Diagram 09 pokazuje współpracę 7 klasyfikatorów w UC-07. Komunikat 1.1.2.1 tworzy obiekt Oplata, a pozostałe są synchroniczne. Każdy z nich jest powiązany z operacją z diagramu klas, więc na diagramie widać pełną sygnaturę, np. 1.1: zakoncz(data : Date) : void. Tabela podaje komunikaty krócej, z argumentami wywołania.
 
 [![Diagram 09: komunikacja, zwrot książki](diagramy/09-komunikacja-zwrot.png)](diagramy/09-komunikacja-zwrot.png)
 
 *Diagram 09: komunikacja, zwrot książki*
 
-| Nr | Komunikat | Odbiorca |
+| Nr | Komunikat | Odbiorca (skąd zna go nadawca) |
 | --- | --- | --- |
-| 1 | przyjmijZwrot(wypozyczenie, uszkodzony) | Wypozyczalnia |
-| 1.1 | zakoncz(data) | Wypozyczenie |
+| 1 | przyjmijZwrot(wypozyczenie, uszkodzony) | Wypozyczalnia (aplikacja wywołuje operację usługi przez interfejs IObslugaWypozyczen) |
+| 1.1 | zakoncz(data) | Wypozyczenie (parametr wypozyczenie) |
 | 1.1.1 | czyPoTerminie(data) | Wypozyczenie (wywołanie własne) |
 | 1.1.2 | [po terminie] naliczOplate(data) | Wypozyczenie (wywołanie własne) |
-| 1.1.3 | [po terminie] «create» | Oplata |
-| 1.2 | przyjmijZwrot(uszkodzony) | Egzemplarz |
-| 1.3 | [dostępny] pobierzOczekujacych() | Ksiazka |
-| 1.4 | \* [oczekujący] wyslij(adres, tresc) | PowiadomieniaEmail |
-| 1.5 | [dostępny] usunOczekujacych() | Ksiazka |
+| 1.1.2.1 | «create» | Oplata (powstaje w tym komunikacie, potem łączy ją kompozycja „powoduje”) |
+| 1.2 | przyjmijZwrot(uszkodzony) | Egzemplarz (przez wypożyczenie: asocjacja „dotyczy”) |
+| 1.3 | [dostępny] pobierzOczekujacych() | Ksiazka (przez egzemplarz: asocjacja „ma”, rola ksiazka) |
+| 1.4 | \*[oczekujący] wyslij(adres, tresc) | IPowiadomienia (zależność Wypozyczalni od IPowiadomienia) |
+| 1.5 | [dostępny] usunOczekujacych() | Ksiazka (jak w 1.3) |
 
-Komunikaty 1.1.2 i 1.1.3 pojawiają się tylko przy zwrocie po terminie. Komunikat 1.1.3 oznacza utworzenie obiektu Oplata. Komunikaty 1.3 i 1.5 pojawiają się tylko wtedy, gdy egzemplarz jest dostępny. Gwiazdka przy 1.4 oznacza powtórzenie dla każdej oczekującej osoby.
+Komunikat 1.1.2 pojawia się tylko przy zwrocie po terminie. Komunikat 1.1.2.1 jest jego częścią: naliczOplate tworzy obiekt Oplata. Dozór jest zapisany w polu numeru komunikatu, dlatego na diagramie stoi przed nazwą, np. 1.3 [dostępny]. Linia `powiadomienia` ma typ IPowiadomienia, bo Wypozyczalnia zna tylko interfejs, a nie klasę PowiadomieniaEmail. Komunikaty 1.3 i 1.5 pojawiają się tylko wtedy, gdy egzemplarz jest dostępny. Gwiazdka przy 1.4 oznacza powtórzenie dla każdej oczekującej osoby.
 
 ### 6.9. Harmonogramowanie
 
@@ -665,11 +678,11 @@ Diagramy 10a i 10b przedstawiają ten sam przykład: rewers jest przygotowany po
 - Rewers przechodzi przez stany: Nieutworzony, Złożony, Gotowy do odbioru i Zrealizowany. „Nieutworzony” oznacza tylko czas przed powstaniem obiektu, dlatego nie ma go na diagramie 06.
 - Egzemplarz przechodzi przez stany: Dostępny, Zarezerwowany i Wypożyczony.
 - Przygotowanie może trwać najwyżej 1 dzień, a czekanie na odbiór bez przedłużenia najwyżej 3 dni. W przykładzie trwa to 1 i 2 dni, więc oba limity są spełnione.
-- Komunikat `wydaj` w dniu 4 łączy realizację rewersu z wydaniem egzemplarza.
+- Komunikat `wydaj` w dniu 4 łączy realizację rewersu z wydaniem egzemplarza. W modelu odpowiada mu łańcuch: `Wypozyczalnia.wydajKsiazke` wywołuje `rewers.zrealizuj()`, a rewers wywołuje `egzemplarz.wydaj()` przez asocjację „rezerwuje”.
 
 ### 6.10. Komponenty
 
-Diagram 11 zawiera 5 komponentów i 4 interfejsy. Komponent udostępnia interfejs oznaczony kółkiem, a pozyskuje interfejs oznaczony półokręgiem.
+Diagram 11 zawiera 6 komponentów i 5 interfejsów. Komponent udostępnia interfejs oznaczony kółkiem, a pozyskuje interfejs oznaczony półokręgiem.
 
 [![Diagram 11: komponenty](diagramy/11-komponenty.png)](diagramy/11-komponenty.png)
 
@@ -677,19 +690,22 @@ Diagram 11 zawiera 5 komponentów i 4 interfejsy. Komponent udostępnia interfej
 
 | Komponent | Rodzaj | Udostępnia | Pozyskuje |
 | --- | --- | --- | --- |
-| Aplikacja WWW | subsystem | – | IObslugaWypozyczen, IKatalog |
+| Aplikacja WWW | subsystem | – | IObslugaWypozyczen, IKatalog, IKonta |
 | Obsługa wypożyczeń | service | IObslugaWypozyczen | IPowiadomienia, IDaneBiblioteki |
 | Katalog książek | service | IKatalog | IDaneBiblioteki |
+| Konta użytkowników | service | IKonta | IDaneBiblioteki |
 | Powiadomienia | service | IPowiadomienia | – |
 | Baza danych | database | IDaneBiblioteki | – |
 
 `subsystem` to duża część systemu, a `service` udostępnia funkcje innym komponentom. `database` to rodzaj dodany w projekcie dla komponentu, który przechowuje dane.
 
-Interfejsy IObslugaWypozyczen i IPowiadomienia są też na diagramie klas. IPrzedluzanie jest tylko na diagramie klas, bo nie opisuje granicy między komponentami. IKatalog i IDaneBiblioteki są tylko na diagramach komponentów i rozlokowania, bo opisują granice między częściami systemu.
+Interfejsy IObslugaWypozyczen i IPowiadomienia są też na diagramie klas. IPrzedluzanie jest tylko na diagramie klas, bo nie opisuje granicy między komponentami. IKatalog, IKonta i IDaneBiblioteki są tylko na diagramach komponentów i rozlokowania, bo opisują granice między częściami systemu.
+
+Aplikacja WWW to strony WWW i obsługa żądań z przeglądarki. Nie zawiera logiki biblioteki, tylko wywołuje ją przez interfejsy komponentów «service». Konta użytkowników przechowują konta, role i uprawnienia (UC-12) i sprawdzają, czy użytkownik ma dostęp do funkcji swojej roli. IObslugaWypozyczen obejmuje tylko rewersy, wypożyczenia i oczekujących.
 
 ### 6.11. Rozlokowanie
 
-Diagram 12 pokazuje te same 5 komponentów rozmieszczone na węzłach.
+Diagram 12 pokazuje te same 6 komponentów rozmieszczone na węzłach. W modelu komponenty są elementami podrzędnymi węzłów, a artefakt Przeglądarka należy do węzła Komputer użytkownika. Rozmieszczenie widać więc także w drzewie modelu.
 
 [![Diagram 12: rozlokowanie](diagramy/12-rozlokowanie.png)](diagramy/12-rozlokowanie.png)
 
@@ -698,7 +714,7 @@ Diagram 12 pokazuje te same 5 komponentów rozmieszczone na węzłach.
 | Węzeł | Zawartość | Połączenie |
 | --- | --- | --- |
 | Komputer użytkownika | artefakt Przeglądarka | HTTPS z serwerem aplikacji |
-| Serwer aplikacji | Aplikacja WWW, Obsługa wypożyczeń, Katalog książek, Powiadomienia | HTTPS, TCP/IP i SMTP z pozostałymi węzłami |
+| Serwer aplikacji | Aplikacja WWW, Obsługa wypożyczeń, Katalog książek, Konta użytkowników, Powiadomienia | HTTPS, TCP/IP i SMTP z pozostałymi węzłami |
 | Serwer bazy danych | Baza danych | TCP/IP z serwerem aplikacji |
 | Serwer poczty | zewnętrzny serwer, bez komponentów projektu | SMTP z serwerem aplikacji |
 
