@@ -10,7 +10,7 @@ Model opisuje drogę książki od wyszukania w katalogu, przez zamówienie (rewe
 
 | Diagramy | Przypadki użycia | Aktorzy | Klasy | Interfejsy na diagramie klas |
 | :---: | :---: | :---: | :---: | :---: |
-| 14 | 18 | 5 | 14 | 3 |
+| 14 | 18 | 5 | 15 | 3 |
 
 ## Co obejmuje system
 
@@ -98,6 +98,8 @@ Do obejrzenia samych diagramów i opisu nie trzeba instalować Visual Paradigm.
 - `opis.md` i `Opis_projektu.docx` nie aktualizują się nawzajem. Każdą zmianę opisu wprowadź w obu plikach, a nowe wersje diagramów wstaw też do Worda.
 
 ## Zespół
+
+Grupa projektowa „Sygnatura”:
 
 - Jerzy Czernych
 - Amelia Grabowska
